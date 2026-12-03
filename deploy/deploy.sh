@@ -24,4 +24,6 @@ for i in $(seq 1 30); do
   fi
   sleep 2
 done
+rollback
+trap - ERR
 exit 1

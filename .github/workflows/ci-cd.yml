@@ -39,22 +39,14 @@ jobs:
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/flask-lab11:${{ github.sha }}
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    if: github.repository == 'LSL-00/flask-lab11-cicd' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Linux, X64, lab11]
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Configure SSH
-        env:
-          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
-        run: |
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+        with:
+          persist-credentials: false
       - name: Deploy and health check
         env:
-          HOST: ${{ secrets.SERVER_HOST }}
-          USER: ${{ secrets.SERVER_USER }}
           IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/flask-lab11:${{ github.sha }}
-        run: ssh "$USER@$HOST" "bash -s -- '$IMAGE'" < deploy/deploy.sh
+        run: bash deploy/deploy.sh "$IMAGE"
