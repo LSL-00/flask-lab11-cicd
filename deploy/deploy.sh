@@ -17,7 +17,7 @@ rollback() {
 trap rollback ERR
 docker run -d --name flask-lab11 --restart unless-stopped -p 8080:8000 "$image"
 for i in $(seq 1 30); do
-  if curl -fsS http://127.0.0.1:8080/health; then
+  if curl --noproxy 127.0.0.1 -fsS http://127.0.0.1:8080/health; then
     trap - ERR
     docker rm flask-lab11-previous 2>/dev/null || true
     exit 0
